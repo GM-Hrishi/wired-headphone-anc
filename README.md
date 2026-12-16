@@ -1,8 +1,17 @@
 # Wired Headphone ANC
 
-**Why does a 1 ms delay reduce a 100 Hz hum but double the sound pressure of a 500 Hz tone?** This Python experiment explores how timing affects active noise cancellation (ANC) for wired headphones.
+**[Open Phase Lab in Safari or your desktop browser](https://gm-hrishi.github.io/wired-headphone-anc/)**
 
-The long-term goal is to reduce bus rumble while preserving music playback. The current version simulates one ear offline with synthetic signals. It runs without audio hardware and writes a plot to disk. Live cancellation and physical earbud testing are future work.
+Why does a 1 ms delay reduce a 100 Hz hum but double the sound pressure of a 500 Hz tone? The browser demo and offline Python experiment explore how timing affects active noise cancellation (ANC) for wired headphones.
+
+## Listen on your phone
+
+1. Connect your headphones and start with the phone volume low. Select **Bus rumble** and tap **Play**.
+2. Switch between **ANC off** and **ANC on**. With the default 1 ms delay and 100% strength, expect a change from 0.00 to −5.72 dB.
+3. Turn on **Add music**. The melody plays separately while the noise changes. Try reducing the delay to zero to isolate the music.
+4. Use **Audio file** to try a recording saved in Files. The browser loops up to 20 seconds from a file of up to 10 MB. Decoding depends on your browser. The recording stays on the device.
+
+The page simulates cancellation on its own playback using a clean copy of the noise. It has no microphone input. The displayed change is a ratio of simulated RMS levels. Measuring real-world attenuation at the ear requires a physical prototype.
 
 ## Results at a glance
 
@@ -79,6 +88,6 @@ The model gives the cancellation path a clean copy of the noise and assumes equa
 
 ## Next experiment
 
-Compare the synthetic rumble with a real bus recording and study how the result varies with delay. See the [project log](PROGRESS.md) for completed checks and open questions.
+Compare the synthetic rumble with a bus recording at the same delay. See the [project log](PROGRESS.md) for completed checks and open questions.
 
 If your results differ, [open an issue](https://github.com/GM-Hrishi/wired-headphone-anc/issues/new) with your operating system, Python version and terminal output.

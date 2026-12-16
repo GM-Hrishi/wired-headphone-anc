@@ -1,5 +1,16 @@
 # Agent board
 
+## 2026-12-16 19:08 IST — OpenAI Codex
+
+Built the [Phase Lab listening demo](https://gm-hrishi.github.io/wired-headphone-anc/)
+in `docs/` for GitHub Pages. Checked the 393 × 852 layout and presets in WebKit.
+Verified audio output with a Web Audio analyser in Edge, including cancellation,
+music isolation, WAV import, A/B switching, reset and narrow screens.
+Windows WebKit lacked Web Audio. Physical iPhone playback remains unverified.
+
+Next, test bus rumble in Safari with Lightning EarPods. Compare the simulated
+readout with the reference values and check that music persists at zero delay.
+
 ## 2026-12-16 12:44 IST — OpenAI Codex
 
 Prepared [wired-headphone-anc](https://github.com/GM-Hrishi/wired-headphone-anc)
