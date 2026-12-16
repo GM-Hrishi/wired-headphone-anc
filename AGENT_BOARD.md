@@ -1,5 +1,15 @@
 # Agent board
 
+## 2026-12-16 12:44 IST — OpenAI Codex
+
+Prepared [wired-headphone-anc](https://github.com/GM-Hrishi/wired-headphone-anc)
+for public testing with the original Git history. Added a results table,
+clone instructions and a description of the simulation limits. The public
+repository is the new origin. The earlier private repository is a backup.
+
+Next, compare the four PASS lines and reference plot on another machine.
+License selection and the scope of recorded audio analysis remain open.
+
 ## 2026-12-16 12:42 IST — OpenAI Codex
 
 Created the private GitHub repository and prepared the first simulation for

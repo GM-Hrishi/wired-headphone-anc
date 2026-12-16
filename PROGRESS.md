@@ -6,7 +6,8 @@ Updated 16 December 2026
 Phase 0 — Offline simulation. Milestone 1 is ready for Hrishi to test.
 
 ## Completed steps and results
-- Created the private GitHub repository GM-Hrishi/ANC_WIRED_HEADPHONES.
+- Public repository: https://github.com/GM-Hrishi/wired-headphone-anc
+- Added clone instructions, expected output and model assumptions to the README.
 - Verified anc_sim.py in a fresh Windows environment with Python 3.11.1,
   NumPy 2.4.6 and Matplotlib 3.11.2. The plot reproduced byte for byte.
 - At zero delay, the 100 Hz tone cancelled completely.
@@ -28,7 +29,7 @@ Phase 0 — Offline simulation. Milestone 1 is ready for Hrishi to test.
 
 ## Open questions
 - Scope and signal generator access, hardware budget and actual bus spectrum.
-- Public release and license choice.
+- License choice.
 
 ## Next step
 Hrishi runs the README checks and compares the plot. Confirm scope before
