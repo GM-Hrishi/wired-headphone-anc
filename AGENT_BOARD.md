@@ -1,5 +1,14 @@
 # Agent board
 
+## 2026-12-16 19:31 IST — OpenAI Codex
+
+The iPhone screenshot showed a flat spectrum and input below −80 dBFS.
+Added low-level scaling, a silent output to keep the analyser rendering,
+signal status and a retry that opens the default mic before Web Audio.
+Tested silent, muted, suspended and quiet inputs in Edge. A synthetic
+440 Hz tone at −93.5 dBFS produced visible bars. The exact cause on the
+phone remains unverified. Next, check the active input and speak near it.
+
 ## 2026-12-16 19:23 IST — OpenAI Codex
 
 Added [Live Lab](https://gm-hrishi.github.io/wired-headphone-anc/#live), a

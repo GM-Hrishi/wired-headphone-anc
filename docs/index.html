@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#f2f2f5">
   <title>Phase Lab · ANC simulator and Live Lab</title>
   <meta name="description" content="Simulate noise cancellation or explore the sounds around you with a live microphone spectrum. Audio stays on your device.">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script defer src="app.js?v=2"></script>
-  <script defer src="live.js"></script>
+  <script defer src="live.js?v=3"></script>
 </head>
 <body>
   <header>
@@ -104,6 +104,10 @@
         </div>
         <div class="row meterRow"><span>Input level</span><span id="inputLevel">— dBFS</span></div>
         <div class="meter" aria-hidden="true"><div id="meterBar"></div></div>
+        <div id="recovery" hidden>
+          <p class="tip" id="signalHint"></p>
+          <button id="retryMic">Retry with default mic settings</button>
+        </div>
         <button class="primary" id="micButton"><span class="record"></span><span id="micAction">Start microphone</span></button>
         <p id="micError" role="alert" hidden></p>
         <p class="tip">Analysis only. Your mic stays local and never plays through your headphones.</p>
@@ -139,7 +143,7 @@
     </div>
     <div id="liveHelp" hidden>
       <p>Live Lab measures sound at the active microphone. It does not cancel surrounding sound. Tap Stop, switch to Simulator or leave the page to release the mic.</p>
-      <p>The tallest peak between 20 Hz and 10 kHz gives the dominant frequency. A steady hum often holds one frequency. Speech moves between many.</p>
+      <p>The tallest peak between 20 Hz and 10 kHz gives the dominant frequency. The graph adjusts to quiet sounds. Compare the dBFS reading to judge level changes.</p>
       <p>dBFS compares the microphone signal with its digital maximum. It cannot tell you the sound pressure at your ear. Input latency excludes playback and the acoustic path.</p>
       <p>Safari may use a generic input name. To check which mic responds, speak softly near the inline remote, then near the phone, and compare the meter.</p>
     </div>

@@ -143,6 +143,9 @@ a { color: inherit; text-underline-offset: 4px }
 .meter { background: #e9e9ed; height: 10px; margin: 12px 0 22px; border-radius: 6px; overflow: hidden }
 #meterBar { height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .09s linear }
 #micButton { width: 100% }
+#recovery { margin: -6px 0 14px; border-radius: 16px; padding: 12px 14px 6px; background: #f2f2f5 }
+#signalHint { color: #45454b; margin: 0 }
+#retryMic { color: #b7311e; width: 100%; font-size: .94rem }
 .record { width: 16px; height: 16px; background: #ff5340; transition: border-radius .3s, transform .3s var(--spring) }
 .listening .record { border-radius: 4px; transform: scale(.87) }
 .diagnostics { padding-top: 26px }

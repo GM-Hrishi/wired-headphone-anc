@@ -13,7 +13,9 @@ Milestone 3 — Live microphone analysis in Safari.
 - Python and browser results at 1 ms agree. Bus rumble changed by -5.72 dB,
   100 Hz by -4.18 dB and 500 Hz by +6.02 dB.
 - Python matched theory at 691 frequencies and preserved music within 1e-12.
-- Safari mic routing and physical attenuation remain unverified.
+- The iPhone showed a flat graph below −80 dBFS. Added mic retry and scaling.
+- Edge displayed a synthetic 440 Hz signal at −93.5 dBFS after the fix.
+- iPhone mic routing and physical attenuation remain unverified.
 
 ## Decisions
 - Aim for open-source wired ANC for bus travel with music playback.
@@ -31,4 +33,5 @@ Milestone 3 — Live microphone analysis in Safari.
 - License choice.
 
 ## Next step
-Check the active microphone in Safari and compare the TV playing and muted.
+Speak near the EarPods mic in Live Lab. If it stays silent, retry with
+default settings and compare with the EarPods unplugged.
