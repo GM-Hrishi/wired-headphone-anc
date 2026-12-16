@@ -1,6 +1,6 @@
 # Wired Headphone ANC
 
-**[Open Phase Lab in Safari or your desktop browser](https://gm-hrishi.github.io/wired-headphone-anc/)**
+[Open Simulator](https://gm-hrishi.github.io/wired-headphone-anc/) · [Open Live Lab](https://gm-hrishi.github.io/wired-headphone-anc/#live)
 
 Why does a 1 ms delay reduce a 100 Hz hum but double the sound pressure of a 500 Hz tone? The browser demo and offline Python experiment explore how timing affects active noise cancellation (ANC) for wired headphones.
 
@@ -11,7 +11,15 @@ Why does a 1 ms delay reduce a 100 Hz hum but double the sound pressure of a 500
 3. Turn on **Add music**. The melody plays separately while the noise changes. Try reducing the delay to zero to isolate the music.
 4. Use **Audio file** to try a recording saved in Files. The browser loops up to 20 seconds from a file of up to 10 MB. Decoding depends on your browser. The recording stays on the device.
 
-The page simulates cancellation on its own playback using a clean copy of the noise. It has no microphone input. The displayed change is a ratio of simulated RMS levels. Measuring real-world attenuation at the ear requires a physical prototype.
+Simulator uses a clean copy of the noise and only changes its own playback. The displayed change is a ratio of simulated RMS levels. Measuring real-world attenuation at the ear requires a physical prototype.
+
+## Measure a sound in the room
+
+1. Open **Live Lab** in Safari, tap **Start microphone** and allow access. Check the microphone name under **Audio input**. Safari may give a generic label.
+2. Keep the phone and EarPods still, then mute and unmute a nearby TV. Watch the spectrum and compare input levels. A peak that follows the TV is a candidate for further study.
+3. Tap **Stop microphone** to end the test. Switching to Simulator or hiding the page also releases the microphone.
+
+Live Lab analyses the input on the device without recording, uploading or playing it back. It cannot cancel ambient sound. The peak estimate covers 20 Hz to 10 kHz. The meter reads digital RMS level in dBFS. It cannot measure sound pressure at your ear. Input latency comes from the browser when available and excludes the output path. The analysis window spans 8,192 samples.
 
 ## Results at a glance
 

@@ -1,5 +1,16 @@
 # Agent board
 
+## 2026-12-16 19:23 IST — OpenAI Codex
+
+Added [Live Lab](https://gm-hrishi.github.io/wired-headphone-anc/#live), a
+microphone analyser with no playback path. Refreshed the simulator, added
+sliding controls and a draggable help sheet, and respected reduced motion.
+
+Verified a synthetic 440 Hz signal, silence, denied permission, late approval,
+microphone shutdown and simulator playback in Edge. Checked WebKit layouts
+from 320 to 1280 pixels. Next, verify Safari input routing on the iPhone
+and compare the TV with its sound on and muted.
+
 ## 2026-12-16 19:08 IST — OpenAI Codex
 
 Built the [Phase Lab listening demo](https://gm-hrishi.github.io/wired-headphone-anc/)

@@ -1,6 +1,7 @@
 "use strict";
 
 const get = id => document.getElementById(id);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const rate = 48000;
 const tau = 2 * Math.PI;
 const play = get("play");
@@ -67,7 +68,12 @@ function renderNoise() {
     after += output[i] ** 2;
   }
   const change = 10 * Math.log10(after / before);
-  get("db").textContent = change < -100 ? "−∞" : (change > 0.005 ? "+" : "") + change.toFixed(2);
+  const reading = change < -100 ? "−∞" : (change > 0.005 ? "+" : "") + change.toFixed(2);
+  if (reading !== get("db").textContent && !reduceMotion.matches && !document.querySelector("input:active")) {
+    get("db").parentElement.animate([{ opacity: .35, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }],
+      {duration: 240, easing: "ease-out"});
+  }
+  get("db").textContent = reading;
   get("db").parentElement.classList.toggle("hot", change > 0.005);
   get("trace").hidden = !enabled;
   get("on").setAttribute("aria-pressed", String(enabled));
@@ -106,6 +112,8 @@ function fadeOut(loop) {
 function updatePlayButton() {
   play.querySelector("span").textContent = playingNoise ? "Pause" : "Play";
   get("playIcon").setAttribute("d", playingNoise ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 3.8v16.4L20 12Z");
+  if (!reduceMotion.matches) play.querySelector("svg").animate(
+    [{transform: "scale(.45)"}, {transform: "scale(1.16)"}, {transform: "scale(1)"}], 280);
 }
 
 function pause() {
@@ -142,7 +150,7 @@ play.onclick = async () => {
   showError("");
   try {
     await audioContext().resume();
-    if (document.hidden) return;
+    if (document.hidden || get("simulator").hidden) return;
     startedAt = context.currentTime - pausedAt;
     playingNoise = startLoop(output, 1);
     melody = startLoop(musicLoop(), music.checked ? 1 : 0);
@@ -162,6 +170,7 @@ window.addEventListener("pagehide", pause);
 
 function draw() {
   cancelAnimationFrame(frame);
+  if (get("simulator").hidden) return;
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   const scale = Math.min(window.devicePixelRatio, 3);
@@ -195,9 +204,9 @@ function draw() {
     pen.lineWidth = thickness;
     pen.stroke();
   }
-  trace(noise, "#ad9bff", 2);
-  if (enabled) trace(output, "#6bf1d4", 2.3);
-  if (playingNoise && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  trace(noise, "#96969c", 2);
+  if (enabled) trace(output, "#ff5942", 2.5);
+  if (playingNoise && !reduceMotion.matches) {
     frame = requestAnimationFrame(draw);
   }
 }
@@ -281,7 +290,44 @@ music.onchange = () => {
 };
 get("on").onclick = () => { enabled = true; renderNoise(); };
 get("off").onclick = () => { enabled = false; renderNoise(); };
-get("help").onclick = () => get("helpTitle").closest("dialog").showModal();
+const sheet = document.querySelector("dialog");
+get("help").onclick = () => {
+  sheet.showModal();
+  sheet.scrollTop = 0;
+  if (!reduceMotion.matches) sheet.animate(
+    [{transform: "translateY(100%)"}, {transform: "translateY(0)"}],
+    {duration: 390, easing: "cubic-bezier(.2,.91,.3,1.04)"});
+};
+function dismissSheet(event) {
+  event?.preventDefault();
+  const start = sheet.style.transform || "translateY(0)";
+  sheet.style.transform = "";
+  if (reduceMotion.matches) return sheet.close();
+  const slide = sheet.animate([{transform: start}, {transform: "translateY(105%)", opacity: 0}],
+    {duration: 230, easing: "ease-in"});
+  slide.onfinish = () => sheet.close();
+}
+sheet.oncancel = dismissSheet;
+sheet.querySelector("form").onsubmit = dismissSheet;
+sheet.onclick = event => {
+  if (event.target === sheet && event.clientY < sheet.getBoundingClientRect().top) dismissSheet();
+};
+const handle = sheet.querySelector(".handle");
+handle.onpointerdown = event => {
+  const start = event.clientY;
+  handle.setPointerCapture(event.pointerId);
+  handle.onpointermove = move => {
+    const distance = Math.max(0, move.clientY - start);
+    if (!reduceMotion.matches) sheet.style.transform = "translateY(" + distance + "px)";
+  };
+  handle.onpointerup = handle.onpointercancel = end => {
+    handle.onpointermove = null;
+    if (end.type === "pointerup" && end.clientY - start > 65) return dismissSheet();
+    if (!reduceMotion.matches) sheet.animate([{transform: sheet.style.transform || "none"}, {transform: "none"}],
+      {duration: 300, easing: "cubic-bezier(.24,1.3,.38,1)"});
+    sheet.style.transform = "";
+  };
+};
 get("reset").onclick = () => {
   pause();
   for (const slider of [strength, delay, volume]) slider.value = slider.defaultValue;

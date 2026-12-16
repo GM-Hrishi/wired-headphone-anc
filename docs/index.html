@@ -3,44 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1c2039">
-  <title>Phase Lab · ANC simulator</title>
-  <meta name="description" content="Hear how delay affects simulated noise cancellation. Compare a bus engine, test tones or your own recording in your browser.">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="app.js"></script>
+  <meta name="theme-color" content="#f2f2f5">
+  <title>Phase Lab · ANC simulator and Live Lab</title>
+  <meta name="description" content="Simulate noise cancellation or explore the sounds around you with a live microphone spectrum. Audio stays on your device.">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="app.js?v=2"></script>
+  <script defer src="live.js"></script>
 </head>
 <body>
   <header>
-    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Phase Lab</div>
-    <button id="help" class="quiet">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4 2.2C12 12 12 12.4 12 14m0 2.5v.1"/></svg>
-      How it works
+    <h1><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Phase Lab</h1>
+    <div class="segments tabs" role="group" aria-label="Lab mode">
+      <button id="simulate" aria-controls="simulator" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-16v20m4-15v10m4-12v14m4-9v4"/></svg>Simulator
+      </button>
+      <button id="liveTab" aria-controls="live" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/></svg>Live Lab
+      </button>
+    </div>
+    <button id="help" aria-label="How it works" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.2v.2M10.8 11h1.4v5.5m-1.5 0h3"/></svg>
     </button>
   </header>
   <main>
-    <h1>ANC simulator</h1>
-    <p class="intro">Test cancellation on playback. Sounds around you stay audible.</p>
-    <div class="layout">
+    <div class="layout" id="simulator">
       <section class="monitor" aria-label="Listening test">
-        <div class="readout">
-          <div>
-            <span class="caption">Noise level change</span>
-            <div class="level"><span id="db">—</span> <span class="unit">dB</span></div>
+        <div class="display">
+          <div class="readout">
+            <div>
+              <span class="caption">Noise level change</span>
+              <div class="level"><span id="db">—</span> <span class="unit">dB</span></div>
+            </div>
+            <div class="legend">
+              <span>Original</span><span id="trace">With ANC</span>
+            </div>
           </div>
-          <div class="legend">
-            <span>Original</span><span id="trace">With ANC</span>
+          <div class="scope">
+            <canvas id="wave" aria-label="Simulated noise pressure before and after cancellation"></canvas>
+            <div class="axis"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50 ms</span></div>
           </div>
-        </div>
-        <div class="scope">
-          <canvas id="wave" aria-label="Simulated noise pressure before and after cancellation"></canvas>
-          <div class="axis"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50 ms</span></div>
         </div>
         <div class="transport">
           <button id="play" class="primary">
             <svg viewBox="0 0 24 24"><path id="playIcon" d="M6 3.8v16.4L20 12Z"/></svg>
             <span>Play</span>
           </button>
-          <div class="mode" role="group" aria-label="Simulated ANC">
+          <div class="mode segments" role="group" aria-label="Simulated ANC">
             <button id="off" aria-pressed="false">ANC off</button>
             <button id="on" aria-pressed="true">ANC on</button>
           </div>
@@ -50,13 +58,13 @@
           <input id="volume" type="range" value="25" min="0" max="100">
           <output for="volume" id="volumeValue">25%</output>
         </div>
-        <p class="tip" id="tip">Start with your phone volume low. Switch ANC off and on while listening.</p>
+        <p class="tip">Start at low volume. ANC only affects the audio playing here.</p>
         <p id="error" role="alert" hidden></p>
       </section>
       <section class="controls" aria-label="Experiment settings">
         <div class="row">
           <h2>Sound source</h2>
-          <button id="reset" class="quiet"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .5 6"/></svg>Reset</button>
+          <button id="reset"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .5 6"/></svg>Reset</button>
         </div>
         <div class="sources" role="group" aria-label="Noise source">
           <button data-source="bus" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="3"/><path d="M4 6h16M4 13h16M7 19v2m10-2v2M8 16h.5m7 0h.5"/></svg>Bus rumble</button>
@@ -79,17 +87,62 @@
         </div>
       </section>
     </div>
+    <div class="layout" id="live" hidden>
+      <section class="monitor" aria-label="Live microphone analyser">
+        <div class="display">
+          <div class="readout">
+            <div>
+              <span class="caption">Dominant frequency</span>
+              <div class="level"><span id="frequency">—</span> <span class="unit">Hz</span></div>
+            </div>
+            <span id="micState" role="status">Mic off</span>
+          </div>
+          <div class="scope">
+            <canvas id="spectrum" aria-label="Live sound spectrum from 20 Hz to 10 kHz"></canvas>
+            <div class="axis"><span>20</span><span>70</span><span>240</span><span>830</span><span>2.9k</span><span>10k Hz</span></div>
+          </div>
+        </div>
+        <div class="row meterRow"><span>Input level</span><span id="inputLevel">— dBFS</span></div>
+        <div class="meter" aria-hidden="true"><div id="meterBar"></div></div>
+        <button class="primary" id="micButton"><span class="record"></span><span id="micAction">Start microphone</span></button>
+        <p id="micError" role="alert" hidden></p>
+        <p class="tip">Analysis only. Your mic stays local and never plays through your headphones.</p>
+      </section>
+      <section class="controls diagnostics" aria-label="Microphone details">
+        <h2>Audio input</h2>
+        <dl>
+          <div><dt>Microphone</dt><dd id="micName">Off</dd></div>
+          <div><dt>Sample rate</dt><dd id="sampleRate">—</dd></div>
+          <div><dt>Input latency</dt><dd id="inputLatency">—</dd></div>
+          <div><dt>Analysis window</dt><dd id="windowTime">—</dd></div>
+        </dl>
+        <p class="tip">Input latency is a browser estimate when available. The analysis window is the amount of sound used for each reading.</p>
+        <div class="experiment">
+          <h2>Try it with your TV</h2>
+          <p>Start the mic and allow access. Keep the phone still, then mute and unmute the TV. Look for peaks that disappear and come back.</p>
+        </div>
+      </section>
+    </div>
     <footer>
       <span>Audio stays on your device.</span>
       <a href="https://github.com/GM-Hrishi/wired-headphone-anc">View on GitHub</a>
     </footer>
   </main>
   <dialog aria-labelledby="helpTitle">
+    <div class="handle" aria-hidden="true"></div>
     <h2 id="helpTitle">How it works</h2>
-    <p>Press Play and alternate between ANC off and ANC on. The app mixes the sound with an inverted copy. Strength controls the copy’s level. Delay sets how late it arrives.</p>
-    <p>Try 100 Hz with 1 ms of delay. The tone gets quieter. At 500 Hz the same delay is half a cycle, so the inverted wave reinforces the tone. Start at low volume.</p>
-    <p>The dB reading compares simulated noise levels over the loop. Negative means quieter, positive means louder. Music plays separately. The graph shows 50 ms of noise at a time.</p>
-    <p>Choose Audio file for a short recording from Files (up to 10 MB). The first 20 seconds loop locally. This demo uses only the selected sound and never accesses the microphone.</p>
+    <div id="simHelp">
+      <p>Press Play and alternate between ANC off and ANC on. The app mixes the sound with an inverted copy. Strength controls the copy’s level. Delay sets how late it arrives.</p>
+      <p>Try 100 Hz with 1 ms of delay. The tone gets quieter. At 500 Hz the same delay is half a cycle, so the inverted wave reinforces the tone. Start at low volume.</p>
+      <p>The dB reading compares simulated noise levels over the loop. Negative means quieter, positive means louder. Music plays separately. The graph shows 50 ms of noise at a time.</p>
+      <p>Choose Audio file for a short recording from Files (up to 10 MB). The first 20 seconds loop locally. Switch to Live Lab to inspect your surroundings.</p>
+    </div>
+    <div id="liveHelp" hidden>
+      <p>Live Lab measures sound at the active microphone. It does not cancel surrounding sound. Tap Stop, switch to Simulator or leave the page to release the mic.</p>
+      <p>The tallest peak between 20 Hz and 10 kHz gives the dominant frequency. A steady hum often holds one frequency. Speech moves between many.</p>
+      <p>dBFS compares the microphone signal with its digital maximum. It cannot tell you the sound pressure at your ear. Input latency excludes playback and the acoustic path.</p>
+      <p>Safari may use a generic input name. To check which mic responds, speak softly near the inline remote, then near the phone, and compare the meter.</p>
+    </div>
     <form method="dialog"><button class="primary">Got it</button></form>
   </dialog>
 </body>
