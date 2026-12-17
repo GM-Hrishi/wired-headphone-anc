@@ -11,7 +11,8 @@ let preparing = false;
 
 function updateRecorder() {
   const recording = !!session?.recorder;
-  recordButton.disabled = preparing || (!!session && !session.analyser);
+  recordButton.disabled = preparing || !!session?.probe || (!!session && !session.analyser);
+  get("testDelay").disabled = preparing || recording || !session?.analyser || !get("outOfEar").checked;
   recordButton.classList.toggle("active", recording);
   get("recordLabel").textContent = recording ? "Stop recording" : "Record sample";
   get("micButton").hidden = recording;

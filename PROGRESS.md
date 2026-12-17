@@ -3,9 +3,11 @@
 Updated 17 December 2026
 
 ## Current phase
-Milestone 6 — Test the causal rumble filter offline and in Simulator.
+Milestone 7 — Check out-of-ear round-trip timing in Live Lab.
 
 ## Completed steps and results
+- Added a three-chirp test with an out-of-ear guard. Verified the detector
+  with synthetic signals and the interface in Edge. No real mic playback.
 - Live Lab at https://gm-hrishi.github.io/wired-headphone-anc/#live
 - Hrishi confirmed the live graph is visible on the iPhone.
 - Verified two local WAV clips and a 30-second stop with synthetic input.
@@ -45,6 +47,6 @@ Milestone 6 — Test the causal rumble filter offline and in Simulator.
 - License choice.
 
 ## Next step
-Verify Rumble focus in iPhone Safari with the built-in bus loop. Confirm
-the active mic in Live Lab. Plan an out-of-ear round-trip delay measurement
-before considering real-time cancellation. Keep mic playback disabled.
+Verify publication, then test Round-trip delay in iPhone Safari with both
+earbuds out, volume low and one earbud near the active mic. Check the input
+name and repeatability. Keep mic playback disabled.

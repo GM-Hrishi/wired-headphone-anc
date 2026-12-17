@@ -4,7 +4,7 @@ mkdirSync("dist/server", {recursive: true});
 mkdirSync("dist/.openai", {recursive: true});
 copyFileSync(".openai/hosting.json", "dist/.openai/hosting.json");
 const files = {};
-for (const name of ["index.html", "live.js", "recordings.js", "capture.js", "rumble.js", "app.js", "style.css"]) {
+for (const name of ["index.html", "live.js", "recordings.js", "capture.js", "rumble.js", "app.js", "style.css", "timing.js", "probe.js"]) {
   files["/" + name] = readFileSync("web/" + name, "utf8");
 }
 files["/index.html"] = files["/index.html"].replace('<html lang="en">', '<html lang="en" data-inbox>');

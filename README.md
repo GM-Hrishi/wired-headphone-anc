@@ -52,6 +52,20 @@ Git ignores.
 
 Live Lab analyses the input locally. Recording starts only when you tap **Record sample**. The peak estimate covers 20 Hz to 10 kHz. The meter reads digital RMS level in dBFS. It cannot measure sound pressure at your ear. Input latency comes from the browser when available and excludes the output path. The analysis window spans 8,192 samples.
 
+## Estimate round-trip delay
+
+1. Remove both earbuds and set phone volume low. In a quiet room, start
+   the microphone in Live Lab. Check the input name and meter.
+2. Hold one earbud next to the active mic. Under **Round-trip delay**,
+   confirm both earbuds are out and tap **Play 3 test chirps**.
+3. Note the result and microphone name, then stop the mic. If detection
+   fails, check the input and move the earbud closer.
+
+The median of three matched sweeps includes playback, air travel and
+microphone capture. The test rejects ambiguous matches or a spread above
+2 ms. It cannot verify the audio route or measure real ANC. Test audio
+stays in memory. Run `node check_timing.cjs` for synthetic checks.
+
 ## Compare two recordings
 
 1. In Live Lab, enter a note such as “TV playing, 2 m away” and tap **Record sample**. Keep the tab open.

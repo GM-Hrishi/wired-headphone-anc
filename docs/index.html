@@ -6,11 +6,12 @@
   <meta name="theme-color" content="#f2f2f5">
   <title>Phase Lab · ANC simulator and Live Lab</title>
   <meta name="description" content="Simulate noise cancellation or explore the sounds around you with a live microphone spectrum. Audio stays on your device.">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script defer src="rumble.js"></script>
   <script defer src="app.js?v=3"></script>
-  <script defer src="live.js?v=4"></script>
-  <script defer src="recordings.js"></script>
+  <script defer src="timing.js"></script>
+  <script defer src="live.js?v=5"></script>
+  <script defer src="recordings.js?v=2"></script>
 </head>
 <body>
   <header>
@@ -122,6 +123,13 @@
         <p class="tip">Only Record sample saves audio. Live monitoring stays silent.</p>
       </section>
       <div class="side">
+        <section id="timing" aria-label="Round-trip delay">
+          <div class="row"><h2>Round-trip delay</h2><output id="roundTrip">—</output></div>
+          <p class="tip">Remove both EarPods and set phone volume low. Start the microphone above. In a quiet room, hold one earbud next to the mic on the cable.</p>
+          <label><input type="checkbox" id="outOfEar">Both earbuds are out of my ears</label>
+          <button class="primary" id="testDelay" disabled>Play 3 test chirps</button>
+          <p class="tip" id="timingStatus" role="status">Measures playback to mic pickup. No mic audio is played or saved.</p>
+        </section>
         <section id="recorder" aria-label="Record samples">
           <div class="row"><h2>Record a sample</h2><span id="timer">0:00 / 0:30</span></div>
           <label for="note">Note</label>
@@ -177,6 +185,7 @@
     </div>
     <div id="liveHelp" hidden>
       <p>Live Lab measures sound at the active microphone. It does not cancel surrounding sound. Tap Stop, switch to Simulator or leave the page to release the mic.</p>
+      <p>Round-trip delay estimates the time from test playback to microphone capture, including buffering and the sound path. Use it only with earbuds out. Check the Audio input label and meter first. A result cannot confirm the route or predict cancellation at your ear.</p>
       <p>The tallest peak between 20 Hz and 10 kHz gives the dominant frequency. The graph adjusts to quiet sounds. Compare the dBFS reading to judge level changes.</p>
       <p>dBFS compares the microphone signal with its digital maximum. It cannot tell you the sound pressure at your ear. Input latency excludes playback and the acoustic path.</p>
       <p>Safari may use a generic input name. To check which mic responds, speak softly near the inline remote, then near the phone, and compare the meter.</p>

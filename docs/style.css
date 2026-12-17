@@ -152,6 +152,11 @@ a { color: inherit; text-underline-offset: 4px }
 .listening .record { border-radius: 4px; transform: scale(.87) }
 .diagnostics { padding-top: 26px }
 .side { display: grid; min-width: 0; gap: 16px }
+#timing label { min-height: 48px; font-size: .94rem; margin: 6px 0 }
+#outOfEar { width: 20px; height: 20px; flex: none; accent-color: #19191b }
+#timingStatus { overflow-wrap: anywhere }
+#testDelay { width: 100% }
+#roundTrip { white-space: nowrap; font-weight: 620 }
 #recorder label { margin: 15px 0 6px; font-size: .94rem; font-weight: 550 }
 #timer, .stamp { color: var(--label); font-size: .88rem; font-variant-numeric: tabular-nums }
 textarea {

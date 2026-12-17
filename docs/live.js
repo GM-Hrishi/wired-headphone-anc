@@ -42,6 +42,8 @@ window.addEventListener("hashchange", () => switchLab(location.hash === "#live")
 // release its tracks even if the user already started another session.
 function stopMic(message = "") {
   const previous = session;
+  if (previous?.probe) endProbe(previous, "Test stopped.");
+  get("outOfEar").checked = false;
   if (previous?.recorder) finishClip(previous);
   session = null;
   if (previous) {
@@ -65,6 +67,8 @@ function stopMic(message = "") {
 }
 
 async function startMic(useDefaults = false) {
+  get("roundTrip").textContent = "—";
+  get("timingStatus").textContent = "Check the mic input before playing the test chirps.";
   if (!navigator.mediaDevices?.getUserMedia || !window.AudioContext) {
     return stopMic("Microphone analysis is unavailable here. Open the HTTPS link directly in Safari.");
   }
@@ -249,6 +253,72 @@ function drawSpectrum(bins, binHz, peakDb) {
     chart.fillText(session ? "Waiting for sound" : "Frequency spectrum", w / 2, h / 2);
   }
 }
+
+function endProbe(current, message) {
+  const { timer, node } = current.probe;
+  clearTimeout(timer);
+  if (node) {
+    node.disconnect();
+    current.source.disconnect(node);
+    node.port.close();
+  }
+  current.probe = null;
+  get("outOfEar").checked = false;
+  get("outOfEar").disabled = false;
+  get("testDelay").textContent = "Play 3 test chirps";
+  get("timingStatus").textContent = message;
+  updateRecorder();
+}
+
+get("outOfEar").onchange = () => updateRecorder();
+get("testDelay").onclick = async () => {
+  const current = session;
+  if (!current?.analyser || get("testDelay").disabled) return;
+  if (current.probe) return endProbe(current, "Test stopped.");
+  const { audio, track } = current;
+  const status = get("timingStatus");
+  get("roundTrip").textContent = "—";
+  if (audio.state !== "running" || track.muted || !track.enabled) {
+    status.textContent = "Resume or reconnect the microphone first.";
+    return;
+  }
+  const test = {};
+  current.probe = test;
+  const active = () => session === current && current.probe === test;
+  const fail = () => {
+    if (active()) endProbe(current, "Test interrupted. Restart the mic in Safari and try again.");
+  };
+  get("outOfEar").disabled = true;
+  get("testDelay").textContent = "Stop test";
+  status.textContent = "Measuring… Keep the earbud still and out of your ear.";
+  updateRecorder();
+  test.timer = setTimeout(fail, 5000);
+  try {
+    if (audio.sampleRate < 16000) return fail();
+    await audio.audioWorklet.addModule("probe.js");
+    if (!active()) return;
+    if (audio.state !== "running" || track.muted || !track.enabled) return fail();
+    const probe = makeProbe(audio.sampleRate);
+    const node = new AudioWorkletNode(audio, "timing-probe", {
+      channelCount: 1, channelCountMode: "explicit", outputChannelCount: [1],
+      processorOptions: { signal: probe.signal }
+    });
+    node.onprocessorerror = fail;
+    node.port.onmessage = ({ data }) => {
+      if (!active()) return;
+      const times = estimateDelay(probe, data);
+      if (!times) return endProbe(current, "No reliable match. Check the active mic, move the earbud closer and retry in a quiet room.");
+      get("roundTrip").textContent = times[1].toFixed(1) + " ms";
+      endProbe(current, "Three matches within " + (times[2] - times[0]).toFixed(1) +
+        " ms. Includes playback, air and mic capture via " + get("micName").textContent + ".");
+    };
+    current.source.connect(node);
+    test.node = node;
+    node.connect(audio.destination);
+  } catch {
+    fail();
+  }
+};
 
 get("micButton").onclick = () => session ? stopMic() : startMic();
 get("retryMic").onclick = () => {

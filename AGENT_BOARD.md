@@ -1,5 +1,14 @@
 # Agent board
 
+## 2026-12-17 16:38 IST — OpenAI Codex
+
+Paused at the user's request. Added the out-of-ear timing test in Live Lab.
+Node checks passed at 44.1, 48 and 96 kHz. Local Edge with a synthetic
+audio path measured 50.7 ms including the graph buffer. Checked rejection
+of missing signals, stopping, navigation, recording lock and mobile widths.
+No physical iPhone measurement yet. Next, verify GitHub Pages deployment
+and test the public link with the EarPods out. Private inbox unchanged.
+
 ## 2026-12-17 16:29 IST — OpenAI Codex
 
 Added Rumble focus to Simulator and shared the filter with the Node.js
