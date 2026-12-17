@@ -6,9 +6,10 @@
   <meta name="theme-color" content="#f2f2f5">
   <title>Phase Lab · ANC simulator and Live Lab</title>
   <meta name="description" content="Simulate noise cancellation or explore the sounds around you with a live microphone spectrum. Audio stays on your device.">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script defer src="app.js?v=2"></script>
-  <script defer src="live.js?v=3"></script>
+  <script defer src="live.js?v=4"></script>
+  <script defer src="recordings.js"></script>
 </head>
 <body>
   <header>
@@ -110,9 +111,32 @@
         </div>
         <button class="primary" id="micButton"><span class="record"></span><span id="micAction">Start microphone</span></button>
         <p id="micError" role="alert" hidden></p>
-        <p class="tip">Analysis only. Your mic stays local and never plays through your headphones.</p>
+        <p class="tip">Only Record sample saves audio. Live monitoring stays silent.</p>
       </section>
-      <section class="controls diagnostics" aria-label="Microphone details">
+      <div class="side">
+        <section id="recorder" aria-label="Record samples">
+          <div class="row"><h2>Record a sample</h2><span id="timer">0:00 / 0:30</span></div>
+          <label for="note">Note</label>
+          <textarea id="note" placeholder="TV playing, EarPods mic, 2 m away" maxlength="180" rows="2"></textarea>
+          <button id="recordSample"><span class="record"></span><span id="recordLabel">Record sample</span></button>
+          <p class="tip" id="recordStatus" role="status">Record up to 30 seconds. Save your clips before leaving this page.</p>
+          <div id="clips"></div>
+          <template id="clipTemplate">
+            <article class="clip">
+              <div class="row"><strong class="duration"></strong><span class="stamp"></span></div>
+              <canvas class="history" aria-label="Recorded waveform over time"></canvas>
+              <audio controls preload="metadata"></audio>
+              <textarea class="description" aria-label="Sample note" placeholder="What did you record?" maxlength="180" rows="2"></textarea>
+              <div class="clipActions">
+                <button class="send" hidden>Send</button>
+                <button class="save">Save WAV</button>
+                <button class="remove">Delete</button>
+              </div>
+              <p class="tip result" role="status"></p>
+            </article>
+          </template>
+        </section>
+        <section class="controls diagnostics" aria-label="Microphone details">
         <h2>Audio input</h2>
         <dl>
           <div><dt>Microphone</dt><dd id="micName">Off</dd></div>
@@ -125,10 +149,11 @@
           <h2>Try it with your TV</h2>
           <p>Start the mic and allow access. Keep the phone still, then mute and unmute the TV. Look for peaks that disappear and come back.</p>
         </div>
-      </section>
+        </section>
+      </div>
     </div>
     <footer>
-      <span>Audio stays on your device.</span>
+      <span id="privacy">Audio stays on your device.</span>
       <a href="https://github.com/GM-Hrishi/wired-headphone-anc">View on GitHub</a>
     </footer>
   </main>

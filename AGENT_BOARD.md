@@ -1,5 +1,19 @@
 # Agent board
 
+## 2026-12-17 08:43 IST — OpenAI Codex
+
+Added annotated WAV capture and review in Live Lab. GitHub Pages saves
+clips locally. The optional owner-only Phase Lab Recordings Site accepts
+explicit sends and stores one WAV and note per sample. Setup is in
+[inbox/README.md](inbox/README.md).
+
+Tested 30-second stopping, two local clips without uploads, a failed send
+and retry, multiline notes, and private retrieval and deletion with synthetic
+audio. Signed-out access to the hosted inbox returned HTTP 401.
+
+Next, verify recording on the iPhone, then compare TV-on and TV-muted clips.
+Keep private recordings and notes out of the public repository.
+
 ## 2026-12-16 19:31 IST — OpenAI Codex
 
 The iPhone screenshot showed a flat spectrum and input below −80 dBFS.

@@ -3,3 +3,8 @@ __pycache__/
 *.py[cod]
 .DS_Store
 recordings/
+*.wav
+*.m4a
+inbox/.openai/
+inbox/dist/
+inbox/web/

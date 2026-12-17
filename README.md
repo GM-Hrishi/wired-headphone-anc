@@ -19,7 +19,18 @@ Simulator uses a clean copy of the noise and only changes its own playback. The 
 2. Keep the phone and EarPods still, then mute and unmute a nearby TV. Watch the spectrum and compare input levels. A peak that follows the TV is a candidate for further study.
 3. Tap **Stop microphone** to end the test. Switching to Simulator or hiding the page also releases the microphone.
 
-Live Lab analyses the input on the device without recording, uploading or playing it back. It cannot cancel ambient sound. The peak estimate covers 20 Hz to 10 kHz. The meter reads digital RMS level in dBFS. It cannot measure sound pressure at your ear. Input latency comes from the browser when available and excludes the output path. The analysis window spans 8,192 samples.
+Live Lab analyses the input locally. Recording starts only when you tap **Record sample**. The peak estimate covers 20 Hz to 10 kHz. The meter reads digital RMS level in dBFS. It cannot measure sound pressure at your ear. Input latency comes from the browser when available and excludes the output path. The analysis window spans 8,192 samples.
+
+## Compare two recordings
+
+1. In Live Lab, enter a note such as “TV playing, 2 m away” and tap **Record sample**. Keep the tab open.
+2. Tap **Stop recording** after 10–15 seconds. The recorder stops automatically at 30 seconds.
+3. Review the waveform, play the clip and edit the note if needed. Tap **Save WAV** before leaving the page.
+4. Mute the TV, keep the mic in place and repeat with the note “TV muted”.
+
+The GitHub Pages version keeps clips in the current tab. WAV files contain mono 16-bit PCM at the browser's audio sample rate and the note in a UTF-8 INFO comment. Each preview waveform scales independently. Use the WAV samples to compare levels across clips.
+
+An optional [private inbox](inbox/README.md) adds **Send** to store a clip and note together. The public demo has no upload endpoint.
 
 ## Results at a glance
 

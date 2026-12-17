@@ -8,7 +8,10 @@ let session = null;
 function switchLab(showLive) {
   if (showLive === !live.hidden) return;
   if (showLive) pause();
-  else stopMic();
+  else {
+    document.querySelectorAll(".clip audio").forEach(player => player.pause());
+    stopMic();
+  }
   live.hidden = !showLive;
   get("simulator").hidden = showLive;
   get("liveTab").setAttribute("aria-pressed", String(showLive));
@@ -39,6 +42,7 @@ window.addEventListener("hashchange", () => switchLab(location.hash === "#live")
 // release its tracks even if the user already started another session.
 function stopMic(message = "") {
   const previous = session;
+  if (previous?.recorder) finishClip(previous);
   session = null;
   if (previous) {
     cancelAnimationFrame(previous.frame);
@@ -57,6 +61,7 @@ function stopMic(message = "") {
   get("inputLevel").textContent = "— dBFS";
   get("meterBar").style.transform = "scaleX(0)";
   drawSpectrum();
+  updateRecorder();
 }
 
 async function startMic(useDefaults = false) {
@@ -68,6 +73,7 @@ async function startMic(useDefaults = false) {
   get("micState").textContent = "Starting…";
   const current = { useDefaults };
   session = current;
+  updateRecorder();
   try {
     // On retry let the browser establish its preferred capture route first.
     if (!useDefaults) {
@@ -115,6 +121,7 @@ async function startMic(useDefaults = false) {
     current.lastSignal = performance.now();
     current.lastAudible = current.lastSignal;
     current.frame = requestAnimationFrame(analyse);
+    updateRecorder();
   } catch (error) {
     if (session !== current) return;
     const messages = {
@@ -175,6 +182,10 @@ function analyse(now) {
   for (const sample of samples) energy += sample * sample;
   const level = 10 * Math.log10(energy / samples.length);
   const received = checkSignal(current, now, level);
+  if (current.recorder && current.audio.state !== "running") {
+    stopMic("Microphone interrupted. Check the recorded sample before sending.");
+    return;
+  }
   const fraction = received ? Math.max(0, Math.min(1, (level + 120) / 120)) : 0;
   get("meterBar").style.transform = "scaleX(" + fraction + ")";
   if (!received) {
@@ -254,4 +265,4 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", () => stopMic());
 new ResizeObserver(() => { if (!session) drawSpectrum(); }).observe(spectrum);
-if (location.hash === "#live") switchLab(true);
+if (location.hash === "#live" || document.documentElement.hasAttribute("data-inbox")) switchLab(true);
