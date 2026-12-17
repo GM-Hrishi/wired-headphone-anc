@@ -1,5 +1,17 @@
 # Agent board
 
+## 2026-12-17 16:29 IST — OpenAI Codex
+
+Added Rumble focus to Simulator and shared the filter with the Node.js
+offline check. Verified causality, delay response, loop history and
+full-clip RMS comparisons. Some delays amplified noise. No private data
+in Git. WebKit and Edge agreed on synthetic levels. Edge also passed
+file import, playback buffer, music and reset checks.
+
+Next, check iPhone Safari, mic routing and out-of-ear round-trip delay.
+Live Lab still has no audible microphone path. The private inbox build
+includes the new script on rebuild. Its hosted copy was not redeployed.
+
 ## 2026-12-17 16:24 IST — OpenAI Codex
 
 Reviewed private recordings and compared full-band inversion with an ideal

@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#f2f2f5">
   <title>Phase Lab · ANC simulator and Live Lab</title>
   <meta name="description" content="Simulate noise cancellation or explore the sounds around you with a live microphone spectrum. Audio stays on your device.">
-  <link rel="stylesheet" href="style.css?v=4">
-  <script defer src="app.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script defer src="rumble.js"></script>
+  <script defer src="app.js?v=3"></script>
   <script defer src="live.js?v=4"></script>
   <script defer src="recordings.js"></script>
 </head>
@@ -75,6 +76,13 @@
           <input type="file" id="file" accept="audio/*,.m4a,.wav,.mp3" hidden>
         </div>
         <p id="fileInfo" class="tip" hidden></p>
+        <div class="focus">
+          <div class="row">
+            <label for="rumble"><svg viewBox="0 0 24 24"><path d="M2 12h2m3-5v10m4-14v18m4-13v8m4-6v4m3-2h.1"/></svg>Rumble focus</label>
+            <input type="checkbox" role="switch" id="rumble" aria-describedby="focusTip">
+          </div>
+          <p class="tip" id="focusTip">Target 20–200 Hz in the inverted copy. Try 0.5 ms, then 2 ms. A positive dB reading means louder.</p>
+        </div>
         <div class="settings">
           <div class="row"><label for="strength">Cancellation strength</label><output for="strength" id="strengthValue">100%</output></div>
           <input type="range" id="strength" min="0" max="100" value="100">
@@ -82,7 +90,7 @@
           <input type="range" id="delay" min="0" max="5" step="0.1" value="1">
           <div class="bounds"><span>0 ms</span><span>5 ms</span></div>
         </div>
-        <div class="row music">
+        <div class="row">
           <label for="music"><svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg>Add music</label>
           <input type="checkbox" role="switch" id="music">
         </div>
@@ -162,6 +170,7 @@
     <h2 id="helpTitle">How it works</h2>
     <div id="simHelp">
       <p>Press Play and alternate between ANC off and ANC on. The app mixes the sound with an inverted copy. Strength controls the copy’s level. Delay sets how late it arrives.</p>
+      <p>Rumble focus filters the copy before inversion. The filter rolls off gradually outside 20–200 Hz and shifts the timing even at zero added delay. It can make some sounds louder. The switch only affects the simulator.</p>
       <p>Try 100 Hz with 1 ms of delay. The tone gets quieter. At 500 Hz the same delay is half a cycle, so the inverted wave reinforces the tone. Start at low volume.</p>
       <p>The dB reading compares simulated noise levels over the loop. Negative means quieter, positive means louder. Music plays separately. The graph shows 50 ms of noise at a time.</p>
       <p>Choose Audio file for a short recording from Files (up to 10 MB). The first 20 seconds loop locally. Switch to Live Lab to inspect your surroundings.</p>

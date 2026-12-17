@@ -124,14 +124,16 @@ input[type=range]::-webkit-slider-thumb {
 }
 input[type=range]:active::-webkit-slider-thumb { transform: scale(1.13) }
 input[type=range]::-moz-range-thumb { background: white; border: 0; height: 28px; width: 28px; border-radius: 50%; box-shadow: 0 2px 6px #0003 }
-.music label { min-height: 44px }
-#music {
+.focus { padding: 10px 0 14px; border-bottom: var(--hairline) }
+.focus .tip { margin-top: 2px }
+.controls .row label:has(+ input[role=switch]) { min-height: 44px }
+input[role=switch] {
   appearance: none; -webkit-appearance: none; background: #dcdce0; border-radius: 24px;
   width: 52px; height: 31px; margin: 0; padding: 3px; transition: background .22s;
 }
-#music::before { content: ""; display: block; height: 25px; width: 25px; background: white; border-radius: 50%; box-shadow: 0 1px 4px #0004; transition: transform .36s var(--spring) }
-#music:checked { background: #31bd59 }
-#music:checked::before { transform: translateX(21px) }
+input[role=switch]::before { content: ""; display: block; height: 25px; width: 25px; background: white; border-radius: 50%; box-shadow: 0 1px 4px #0004; transition: transform .36s var(--spring) }
+input[role=switch]:checked { background: #31bd59 }
+input[role=switch]:checked::before { transform: translateX(21px) }
 #fileInfo, dd { overflow-wrap: anywhere }
 footer { color: var(--label); font-size: .875rem; padding: 22px 4px 0 }
 a { color: inherit; text-underline-offset: 4px }

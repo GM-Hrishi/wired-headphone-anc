@@ -13,6 +13,37 @@ Why does a 1 ms delay reduce a 100 Hz hum but double the sound pressure of a 500
 
 Simulator uses a clean copy of the noise and only changes its own playback. The displayed change is a ratio of simulated RMS levels. Measuring real-world attenuation at the ear requires a physical prototype.
 
+### Try Rumble focus
+
+Select **Bus rumble**, leave **ANC on** and set strength to 100%. Turn on
+**Rumble focus** under the sound sources. At 0.5 ms the synthetic loop should
+read −7.85 dB. At 2 ms it should read −0.40 dB. Try the same settings with
+**Audio file**. A positive reading means the recording got louder.
+
+The [filter](docs/rumble.js) applies a first-order high-pass at 20 Hz and a
+first-order low-pass at 200 Hz to the cancellation signal. Each sample uses
+the current input and two stored values. The filter changes phase even at
+zero added delay. The slider adds a separate delay. The original recording
+and added music stay unfiltered.
+
+### Check a full recording offline
+
+With Node.js (tested on 24), run these commands from the project folder.
+The second command takes one or more mono 16-bit PCM WAVs from Live Lab.
+Use your own file path. The checks need no packages or audio devices.
+
+```sh
+node check_rumble.cjs
+node check_rumble.cjs recordings/sample.wav
+```
+
+The first command checks causality, a 100 Hz tone and loop history. The
+second also reports total RMS change at 100% strength and flags increases
+with `LOUDER`. Each clip starts with zero history. The browser loops the
+first 20 seconds, fades the edges and uses the preceding loop as history,
+so its readings can differ. Keep personal clips under `recordings/`, which
+Git ignores.
+
 ## Measure a sound in the room
 
 1. Open **Live Lab** in Safari, tap **Start microphone** and allow access. Check the microphone name under **Audio input**. Safari may give a generic label.
@@ -107,6 +138,6 @@ The model gives the cancellation path a clean copy of the noise and assumes equa
 
 ## Next experiment
 
-Compare the synthetic rumble with a bus recording at the same delay. See the [project log](PROGRESS.md) for completed checks and open questions.
+Check which microphone is active on the phone and measure end-to-end delay with the earbuds out of ear. See the [project log](PROGRESS.md) for completed checks and open questions.
 
 If your results differ, [open an issue](https://github.com/GM-Hrishi/wired-headphone-anc/issues/new) with your operating system, Python version and terminal output.

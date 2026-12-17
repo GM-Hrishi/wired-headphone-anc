@@ -9,6 +9,7 @@ const delay = get("delay");
 const strength = get("strength");
 const volume = get("volume");
 const music = get("music");
+const focusRumble = get("rumble");
 const canvas = get("wave");
 const pen = canvas.getContext("2d");
 const presets = document.querySelectorAll("[data-source]");
@@ -17,6 +18,7 @@ let startedAt = 0;
 let enabled = true;
 let selected = "bus";
 let noise = generateNoise(selected);
+let rumble;
 let output;
 let plotPeak = 1;
 let frame;
@@ -55,13 +57,15 @@ function musicLoop() {
 function renderNoise() {
   const offset = Math.round(Number(delay.value) * rate / 1000);
   const gain = Number(strength.value) / 100;
+  if (focusRumble.checked && !rumble) rumble = rumbleReference(noise, rate, true);
+  const reference = focusRumble.checked ? rumble : noise;
   plotPeak = 1;
   let before = 0;
   let after = 0;
   output = new Float32Array(noise.length);
   for (let i = 0; i < noise.length; i++) {
     const previous = i < offset ? noise.length + i - offset : i - offset;
-    const residual = noise[i] - gain * noise[previous];
+    const residual = noise[i] - gain * reference[previous];
     plotPeak = Math.max(plotPeak, Math.abs(residual));
     output[i] = enabled ? residual : noise[i];
     before += noise[i] ** 2;
@@ -76,6 +80,7 @@ function renderNoise() {
   get("db").textContent = reading;
   get("db").parentElement.classList.toggle("hot", change > 0.005);
   get("trace").hidden = !enabled;
+  get("trace").textContent = focusRumble.checked ? "Rumble focus" : "With ANC";
   get("on").setAttribute("aria-pressed", String(enabled));
   get("off").setAttribute("aria-pressed", String(!enabled));
   if (playingNoise) {
@@ -217,6 +222,7 @@ function setSource(source, samples, description = "") {
   pausedAt = 0;
   if (playingNoise) startedAt = context.currentTime;
   noise = samples;
+  rumble = null;
   showError("");
   for (const button of presets) {
     button.setAttribute("aria-pressed", String(button.dataset.source === selected));
@@ -285,6 +291,7 @@ delay.oninput = strength.oninput = () => {
   renderNoise();
 };
 volume.oninput = updateSliders;
+focusRumble.onchange = renderNoise;
 music.onchange = () => {
   if (melody) melody.level.gain.setTargetAtTime(music.checked ? 1 : 0, context.currentTime, 0.01);
 };
@@ -332,6 +339,7 @@ get("reset").onclick = () => {
   pause();
   for (const slider of [strength, delay, volume]) slider.value = slider.defaultValue;
   music.checked = false;
+  focusRumble.checked = false;
   enabled = true;
   updateSliders();
   setSource("bus", generateNoise("bus"));

@@ -3,7 +3,7 @@
 Updated 17 December 2026
 
 ## Current phase
-Milestone 5 — Evaluate recorded noise offline.
+Milestone 6 — Test the causal rumble filter offline and in Simulator.
 
 ## Completed steps and results
 - Live Lab at https://gm-hrishi.github.io/wired-headphone-anc/#live
@@ -22,6 +22,10 @@ Milestone 5 — Evaluate recorded noise offline.
 - Verified that user-supplied Live Lab WAVs contain usable audio and notes.
 - Compared recorded spectra over time and simulated full-band and
   low-frequency inversion. The ideal filter adds no processing delay.
+- Added Rumble focus in Simulator and a full-clip Node.js check. The
+  filter includes its own phase shift in addition to the selected delay.
+- Checked the filter against an independent calculation on private WAVs.
+  Verified the synthetic loop in WebKit and Edge, plus WAV import in Edge.
 - Mic routing, round-trip latency and physical attenuation remain unverified.
 
 ## Decisions
@@ -41,6 +45,6 @@ Milestone 5 — Evaluate recorded noise offline.
 - License choice.
 
 ## Next step
-Test a low-frequency filter that uses only current and past samples.
-Include its delay and compare full-clip RMS against unprocessed audio.
-Flag any clips that get louder. Keep the test offline.
+Verify Rumble focus in iPhone Safari with the built-in bus loop. Confirm
+the active mic in Live Lab. Plan an out-of-ear round-trip delay measurement
+before considering real-time cancellation. Keep mic playback disabled.
