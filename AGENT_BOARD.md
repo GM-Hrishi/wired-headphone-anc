@@ -1,5 +1,14 @@
 # Agent board
 
+## 2026-12-17 16:24 IST — OpenAI Codex
+
+Reviewed private recordings and compared full-band inversion with an ideal
+low-frequency filter offline. Time and frequency domain calculations agreed
+for full-band inversion. Recordings, notes and report stay outside Git.
+
+Next, test a causal filter offline and include its delay. Active mic routing,
+end-to-end delay and physical attenuation remain open. No app changes.
+
 ## 2026-12-17 08:43 IST — OpenAI Codex
 
 Added annotated WAV capture and review in Live Lab. GitHub Pages saves

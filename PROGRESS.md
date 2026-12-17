@@ -3,7 +3,7 @@
 Updated 17 December 2026
 
 ## Current phase
-Milestone 4 — Record and send annotated samples.
+Milestone 5 — Evaluate recorded noise offline.
 
 ## Completed steps and results
 - Live Lab at https://gm-hrishi.github.io/wired-headphone-anc/#live
@@ -19,7 +19,10 @@ Milestone 4 — Record and send annotated samples.
 - Python matched theory at 691 frequencies and preserved music within 1e-12.
 - The iPhone showed a flat graph below −80 dBFS. Added mic retry and scaling.
 - Edge displayed a synthetic 440 Hz signal at −93.5 dBFS after the fix.
-- iPhone recording, mic routing and physical attenuation remain unverified.
+- Verified that user-supplied Live Lab WAVs contain usable audio and notes.
+- Compared recorded spectra over time and simulated full-band and
+  low-frequency inversion. The ideal filter adds no processing delay.
+- Mic routing, round-trip latency and physical attenuation remain unverified.
 
 ## Decisions
 - Aim for open-source wired ANC for bus travel with music playback.
@@ -34,9 +37,10 @@ Milestone 4 — Record and send annotated samples.
 - Lightning EarPods, iPhone 14 Pro and multimeter. No ANC parts selected.
 
 ## Open questions
-- Scope and signal generator access, hardware budget and actual bus spectrum.
+- Scope and signal generator access, hardware budget and active iPhone mic.
 - License choice.
 
 ## Next step
-Send two 10–15 second samples from the same position, one with the TV
-playing and one muted. Compare their spectra and relative levels.
+Test a low-frequency filter that uses only current and past samples.
+Include its delay and compare full-clip RMS against unprocessed audio.
+Flag any clips that get louder. Keep the test offline.
