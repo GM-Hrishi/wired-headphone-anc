@@ -13,6 +13,7 @@ function updateRecorder() {
   const recording = !!session?.recorder;
   recordButton.disabled = preparing || !!session?.probe || (!!session && !session.analyser);
   get("testDelay").disabled = preparing || recording || !session?.analyser || !get("outOfEar").checked;
+  get("useDelay").disabled = preparing || recording || !!session?.probe;
   recordButton.classList.toggle("active", recording);
   get("recordLabel").textContent = recording ? "Stop recording" : "Record sample";
   get("micButton").hidden = recording;
@@ -155,6 +156,22 @@ function addClip(clip, samples) {
   const result = find("result");
   const send = find("send");
   const remove = find("remove");
+  const compare = find("compare");
+  compare.hidden = !samples || clip.duration < 2;
+  compare.onclick = () => {
+    if (session) {
+      result.textContent = "Stop the microphone before comparing delays.";
+      return;
+    }
+    try {
+      const buffer = new AudioBuffer({numberOfChannels: 1, length: samples.length, sampleRate: clip.sampleRate});
+      buffer.copyToChannel(samples, 0);
+      loadAudioBuffer(buffer, "Live Lab sample");
+      showComparison();
+    } catch {
+      result.textContent = "Couldn’t analyse this sample. Check for silence or save the WAV and use Audio file.";
+    }
+  };
   let saved = !samples;
   description.value = clip.note;
   description.readOnly = saved;

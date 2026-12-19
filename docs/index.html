@@ -6,12 +6,13 @@
   <meta name="theme-color" content="#f2f2f5">
   <title>Phase Lab · ANC simulator and Live Lab</title>
   <meta name="description" content="Simulate noise cancellation or explore the sounds around you with a live microphone spectrum. Audio stays on your device.">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script defer src="rumble.js"></script>
-  <script defer src="app.js?v=3"></script>
+  <script defer src="predict.js"></script>
+  <script defer src="app.js?v=4"></script>
   <script defer src="timing.js"></script>
-  <script defer src="live.js?v=5"></script>
-  <script defer src="recordings.js?v=2"></script>
+  <script defer src="live.js?v=6"></script>
+  <script defer src="recordings.js?v=3"></script>
 </head>
 <body>
   <header>
@@ -95,6 +96,16 @@
           <label for="music"><svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg>Add music</label>
           <input type="checkbox" role="switch" id="music">
         </div>
+        <div id="forecast">
+          <h2>Can prediction help?</h2>
+          <p class="tip">Test the selected sound at several delays. This offline comparison uses 100% strength and leaves playback alone.</p>
+          <button id="compare" class="primary">Compare delays</button>
+          <p class="tip" id="comparisonNote" role="status"></p>
+          <table id="scores" hidden aria-label="Simulated noise change in decibels">
+            <thead><tr><th>Delay</th><th>Rumble</th><th>Predicted</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </section>
     </div>
     <div class="layout" id="live" hidden>
@@ -129,6 +140,8 @@
           <label><input type="checkbox" id="outOfEar">Both earbuds are out of my ears</label>
           <button class="primary" id="testDelay" disabled>Play 3 test chirps</button>
           <p class="tip" id="timingStatus" role="status">Measures playback to mic pickup. No mic audio is played or saved.</p>
+          <button id="useDelay" hidden>Test this delay in Simulator</button>
+          <p class="tip">For a physical test, stop the mic and open <a href="https://gm-hrishi.github.io/wired-headphone-anc/bench.html" target="_blank" rel="noopener">Tone bench</a>. Keep both earbuds out.</p>
         </section>
         <section id="recorder" aria-label="Record samples">
           <div class="row"><h2>Record a sample</h2><span id="timer">0:00 / 0:30</span></div>
@@ -144,6 +157,7 @@
               <audio controls preload="metadata"></audio>
               <textarea class="description" aria-label="Sample note" placeholder="What did you record?" maxlength="180" rows="2"></textarea>
               <div class="clipActions">
+                <button class="compare">Compare delays</button>
                 <button class="send" hidden>Send</button>
                 <button class="save">Save WAV</button>
                 <button class="remove">Delete</button>

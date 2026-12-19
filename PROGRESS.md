@@ -1,11 +1,20 @@
 # DIY ANC for wired headphones
 
-Updated 17 December 2026
+Updated 19 December 2026
 
 ## Current phase
-Milestone 7 — Check out-of-ear round-trip timing in Live Lab.
+Milestone 8 — Test one steady tone at the cable mic, out of ear.
 
 ## Completed steps and results
+- Added [Tone bench](https://gm-hrishi.github.io/wired-headphone-anc/bench.html)
+  with a separate 200 Hz laptop source and a 50–220 Hz room hum scan.
+- Tested the controller at three sample rates and five delays per rate.
+  Verified simulated cancellation, output caps and rejection of unstable
+  paths. Edge used a synthetic mic. WebKit layout checks passed.
+- Added held-out prediction comparisons and the last chirp estimate to
+  Simulator. An independent NumPy calculation matched 60 CLI results to
+  rounding precision. Private measurements stay outside Git.
+- Documented implementation choices, sources and limits in [RESEARCH.md](RESEARCH.md).
 - Added a three-chirp test with an out-of-ear guard. Verified the detector
   with synthetic signals and the interface in Edge. No real mic playback.
 - Live Lab at https://gm-hrishi.github.io/wired-headphone-anc/#live
@@ -47,6 +56,7 @@ Milestone 7 — Check out-of-ear round-trip timing in Live Lab.
 - License choice.
 
 ## Next step
-Verify publication, then test Round-trip delay in iPhone Safari with both
-earbuds out, volume low and one earbud near the active mic. Check the input
-name and repeatability. Keep mic playback disabled.
+Verify the cable mic on iPhone Safari and measure round-trip delay. Run
+Tone bench on the table at low volume, with both earbuds out. Repeat the
+two-trial measurement without movement. Check distance dependence before
+drawing conclusions. No wearable trials.

@@ -24,6 +24,48 @@ let plotPeak = 1;
 let frame;
 let loadId = 0;
 let pausedAt = 0;
+let measuredDelay = null;
+
+function clearComparison() {
+  get("scores").hidden = true;
+  get("comparisonNote").textContent = measuredDelay === null
+    ? "Run the chirp test in Live Lab to include your round trip."
+    : "Includes your last round trip of " + measuredDelay + " ms.";
+}
+
+function compareDelays() {
+  const body = get("scores").tBodies[0];
+  body.replaceChildren();
+  const note = get("comparisonNote");
+  const delays = [.5, 1, 2, 5, 20, 50];
+  if (measuredDelay !== null && !delays.includes(measuredDelay)) delays.push(measuredDelay);
+  const reference = rumbleReference(noise, rate);
+  const sourceName = selected === "file" ? "Imported audio" : selected === "bus" ? "Synthetic bus" : selected + " Hz";
+  for (const ms of delays.sort((a, b) => a - b)) {
+    const score = comparePrediction(noise, rate, ms, reference);
+    if (!score) continue;
+    const row = body.insertRow();
+    const label = document.createElement("th");
+    label.scope = "row";
+    label.textContent = ms + " ms";
+    row.append(label);
+    row.classList.toggle("measured", ms === measuredDelay);
+    for (const value of [score.fixed, score.predicted]) {
+      const cell = row.insertCell();
+      cell.textContent = value < -100 ? "−∞" : (value >= .005 ? "+" : "") + (Math.abs(value) < .005 ? 0 : value).toFixed(2);
+      cell.classList.toggle("hot", value >= .005);
+    }
+  }
+  const seconds = Math.min(8, noise.length / rate / 2);
+  get("scores").hidden = !body.rows.length;
+  note.textContent = body.rows.length
+    ? sourceName + " · Trained on the first " + seconds.toFixed(1) + " s. Later audio only, in dB. Negative means quieter." +
+      (measuredDelay === null ? "" : " Shaded row uses your last chirp estimate as a model delay.")
+    : "Choose at least two seconds of audio with sound in both halves.";
+}
+
+get("compare").onclick = compareDelays;
+clearComparison();
 
 // Keep the same four-second engine cycle as the Python experiment.
 function generateNoise(source) {
@@ -223,6 +265,7 @@ function setSource(source, samples, description = "") {
   if (playingNoise) startedAt = context.currentTime;
   noise = samples;
   rumble = null;
+  clearComparison();
   showError("");
   for (const button of presets) {
     button.setAttribute("aria-pressed", String(button.dataset.source === selected));
@@ -249,32 +292,36 @@ get("file").onchange = async event => {
   try {
     const buffer = await audioContext().decodeAudioData(await file.arrayBuffer());
     if (id !== loadId) return;
-    const length = Math.min(20 * rate, Math.floor(buffer.duration * rate));
-    if (length < rate / 10) throw new Error("Too short");
-    const samples = new Float32Array(length);
-    for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
-      const data = buffer.getChannelData(channel);
-      for (let i = 0; i < length; i++) {
-        const pos = i * buffer.sampleRate / rate;
-        const index = Math.floor(pos);
-        const next = data[index + 1] ?? data[index];
-        samples[i] += data[index] + (next - data[index]) * (pos - index);
-      }
-    }
-    let peak = 0;
-    for (const value of samples) peak = Math.max(peak, Math.abs(value));
-    if (!peak) throw new Error("Silent audio");
-    for (let i = 0; i < length; i++) {
-      const fade = Math.min(1, i / 480, (length - 1 - i) / 480);
-      samples[i] *= fade / peak;
-    }
-    setSource("file", samples, file.name + " · " + (length / rate).toFixed(1) + " s loop");
+    loadAudioBuffer(buffer, file.name);
   } catch {
     if (id !== loadId) return;
     get("fileInfo").hidden = true;
     showError("Couldn’t read that clip. Try a short, audible WAV, MP3 or M4A file.");
   }
 };
+
+function loadAudioBuffer(buffer, name) {
+  const length = Math.min(20 * rate, Math.floor(buffer.duration * rate));
+  if (length < rate / 10) throw new Error("Too short");
+  const samples = new Float32Array(length);
+  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+    const data = buffer.getChannelData(channel);
+    for (let i = 0; i < length; i++) {
+      const pos = i * buffer.sampleRate / rate;
+      const index = Math.floor(pos);
+      const next = data[index + 1] ?? data[index];
+      samples[i] += data[index] + (next - data[index]) * (pos - index);
+    }
+  }
+  let peak = 0;
+  for (const value of samples) peak = Math.max(peak, Math.abs(value));
+  if (!peak) throw new Error("Silent audio");
+  for (let i = 0; i < length; i++) {
+    const fade = Math.min(1, i / 480, (length - 1 - i) / 480);
+    samples[i] *= fade / peak;
+  }
+  setSource("file", samples, name + " · " + (length / rate).toFixed(1) + " s loop");
+}
 
 function updateSliders() {
   for (const slider of [strength, delay, volume]) {

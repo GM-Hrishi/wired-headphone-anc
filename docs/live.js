@@ -67,8 +67,9 @@ function stopMic(message = "") {
 }
 
 async function startMic(useDefaults = false) {
-  get("roundTrip").textContent = "—";
-  get("timingStatus").textContent = "Check the mic input before playing the test chirps.";
+  get("timingStatus").textContent = measuredDelay === null
+    ? "Check the mic input before playing the test chirps."
+    : "Last successful test in this tab. Repeat if you change devices.";
   if (!navigator.mediaDevices?.getUserMedia || !window.AudioContext) {
     return stopMic("Microphone analysis is unavailable here. Open the HTTPS link directly in Safari.");
   }
@@ -271,12 +272,21 @@ function endProbe(current, message) {
 }
 
 get("outOfEar").onchange = () => updateRecorder();
+function showComparison() {
+  selectLab(false);
+  compareDelays();
+  get("forecast").scrollIntoView({ block: "center" });
+}
+get("useDelay").onclick = showComparison;
 get("testDelay").onclick = async () => {
   const current = session;
   if (!current?.analyser || get("testDelay").disabled) return;
   if (current.probe) return endProbe(current, "Test stopped.");
   const { audio, track } = current;
   const status = get("timingStatus");
+  measuredDelay = null;
+  get("useDelay").hidden = true;
+  clearComparison();
   get("roundTrip").textContent = "—";
   if (audio.state !== "running" || track.muted || !track.enabled) {
     status.textContent = "Resume or reconnect the microphone first.";
@@ -308,7 +318,11 @@ get("testDelay").onclick = async () => {
       if (!active()) return;
       const times = estimateDelay(probe, data);
       if (!times) return endProbe(current, "No reliable match. Check the active mic, move the earbud closer and retry in a quiet room.");
-      get("roundTrip").textContent = times[1].toFixed(1) + " ms";
+      const precision = times[1] < .1 ? 3 : 1;
+      measuredDelay = Number(times[1].toFixed(precision));
+      get("roundTrip").textContent = measuredDelay.toFixed(precision) + " ms";
+      get("useDelay").hidden = false;
+      clearComparison();
       endProbe(current, "Three matches within " + (times[2] - times[0]).toFixed(1) +
         " ms. Includes playback, air and mic capture via " + get("micName").textContent + ".");
     };

@@ -57,8 +57,7 @@ function readClip(path) {
   throw new Error("Missing or truncated WAV audio");
 }
 
-checkFilter();
-for (const [index, path] of process.argv.slice(2).entries()) {
+function checkClip(path, index) {
   const { samples, rate } = readClip(path);
   const reference = rumbleReference(samples, rate);
   console.log("Clip", index + 1, samples.length / rate, "seconds at", rate, "Hz");
@@ -66,4 +65,10 @@ for (const [index, path] of process.argv.slice(2).entries()) {
     const db = change(samples, reference, Math.round(ms * rate / 1000));
     console.log(ms, "ms", db.toFixed(3), "dB", db > 0 ? "LOUDER" : "");
   }
+}
+
+module.exports = readClip;
+if (require.main === module) {
+  checkFilter();
+  process.argv.slice(2).forEach(checkClip);
 }

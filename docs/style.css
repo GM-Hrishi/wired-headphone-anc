@@ -155,6 +155,15 @@ a { color: inherit; text-underline-offset: 4px }
 #timing label { min-height: 48px; font-size: .94rem; margin: 6px 0 }
 #outOfEar { width: 20px; height: 20px; flex: none; accent-color: #19191b }
 #timingStatus { overflow-wrap: anywhere }
+#useDelay { width: 100%; color: #b7311e; margin-top: 8px }
+#forecast { border-top: var(--hairline); margin-top: 12px; padding-top: 18px }
+#compare { width: 100%; margin-top: 14px }
+#comparisonNote:empty { display: none }
+#scores { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .9rem; font-variant-numeric: tabular-nums }
+#scores th, #scores td { text-align: right; padding: 10px 2px; border-bottom: var(--hairline) }
+#scores th:first-child { text-align: left }
+#scores td.hot { color: #b7311e }
+#scores .measured { background: #f2f2f5; font-weight: 650 }
 #testDelay { width: 100% }
 #roundTrip { white-space: nowrap; font-weight: 620 }
 #recorder label { margin: 15px 0 6px; font-size: .94rem; font-weight: 550 }

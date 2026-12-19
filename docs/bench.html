@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f2f5">
+  <title>Phase Lab · Tone bench</title>
+  <link rel="stylesheet" href="style.css?v=7">
+  <style>
+    main { max-width: 520px; margin: auto }
+    section { margin-top: 16px }
+    h1 { font-size: 2rem; margin: 16px 0 }
+    h2 { font-size: 1.18rem }
+    a { color: #ac321e; font-weight: 520 }
+    .primary, #stop { width: 100%; margin-top: 14px }
+    #stop { color: #a52717; background: #fff0ec }
+    .display { border-radius: 24px 24px 0 0 }
+    #status { color: #e2e2e6; margin: 6px 0 0 }
+    #answer { font-size: 2.1rem; font-variant-numeric: tabular-nums; margin-top: 6px; line-height: 1.15 }
+    #levels { font-variant-numeric: tabular-nums; font-size: .91rem; margin: 10px 0 0 }
+    #report { margin-top: 14px; font-size: .94rem; font-variant-numeric: tabular-nums }
+    summary { cursor: pointer; font-weight: 600; min-height: 36px }
+    #readings { width: 100%; border-collapse: collapse }
+    #readings td, #readings th { border-bottom: var(--hairline); padding: 6px 2px; text-align: right }
+    #readings th:first-child { text-align: left }
+    #mic { overflow-wrap: anywhere }
+    label { min-height: 52px; padding: 6px 0; font-size: .96rem }
+    input { width: 21px; height: 21px; flex: none; accent-color: #19191b }
+    ol { padding-left: 20px; margin: 12px 0 0 }
+    li + li { margin-top: 9px }
+    .warning { font-weight: 620; color: #a32b1a }
+    .steps { display: flex; gap: 5px; margin-top: 16px }
+    .steps i { height: 5px; background: #444447; border-radius: 4px; flex: 1 }
+    .steps .filled { background: #ff5942 }
+    .back { display: inline-block; padding: 12px 0 }
+    #choose { display: grid; grid-template-columns: 1fr 1fr; background: #eeeef2; border-radius: 24px; padding: 4px; margin-top: 16px }
+    #choose button[aria-pressed="true"] { background: white; box-shadow: 0 2px 6px #0002 }
+    #choose button { font-size: .94rem }
+    @media (min-width:881px) { main { max-width: 520px } }
+  </style>
+  <script defer src="hum.js"></script>
+  <script defer src="bench.js"></script>
+</head>
+<body>
+<main>
+  <a class="back" href="./#live">‹ Phase Lab</a>
+  <h1>Tone bench</h1>
+  <div id="source" hidden>
+    <section>
+      <h2>1 · Laptop speaker</h2>
+      <p class="tip">Play a steady 200 Hz hum for up to 45 seconds. This page uses no microphone.</p>
+      <p class="tip warning">Use speakers only, with the volume low. Disconnect any headphones from the laptop.</p>
+      <label><input id="speakers" type="checkbox">I’m using a speaker at low volume</label>
+      <button id="tone" class="primary" disabled>Start 200 Hz tone</button>
+      <p class="tip" id="sourceStatus" role="status">Keep this tab open and visible during the phone test.</p>
+    </section>
+    <section>
+      <h2>2 · iPhone</h2>
+      <p class="tip">Open the <a href="bench.html">phone test</a> on your iPhone. Leave both EarPods on the table. Bring the cable mic closer to the laptop if the hum is too faint.</p>
+    </section>
+  </div>
+  <div id="phone" hidden>
+    <section>
+      <h2>Out-of-ear test</h2>
+      <p class="tip warning">Keep both EarPods out for the entire test. No music. Start with phone and laptop volume low.</p>
+      <div id="choose" role="group" aria-label="Sound to reduce">
+        <button id="laptop" aria-pressed="true">Laptop tone</button>
+        <button id="ambient" aria-pressed="false">Room hum</button>
+      </div>
+      <ol>
+        <li id="laptopTip">Open the <a href="bench.html?source">speaker page</a> on a separate laptop. Start the tone there.</li>
+        <li id="ambientTip" hidden>Try a constant hum from a fan or appliance. Keep the mic out of the airflow. The test needs one stable tone between 50 and 220 Hz.</li>
+        <li>Connect EarPods to the iPhone. Lay the cable mic on a table, with one earbud facing it about 1 cm away. Keep the other bud farther away.</li>
+        <li>Start the mic. Check its name. Speak softly near the cable mic, then the phone. The input meter should respond most at the cable. Stay quiet during the test.</li>
+      </ol>
+    </section>
+    <section>
+      <div class="display" aria-live="polite">
+        <span class="caption" id="target">200 Hz at the mic</span>
+        <h2 id="answer">Ready to set up</h2>
+        <p id="status">Two trials compare the tone with cancellation off and on.</p>
+        <p id="levels" hidden></p>
+        <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <p class="tip" id="mic">Mic off</p>
+      <div class="meter"><div id="meterBar"></div></div>
+      <button class="primary" id="start">Start microphone</button>
+      <div id="setup" hidden>
+        <label><input id="confirm" type="checkbox">Both buds are out, volume is low and the cable mic is active</label>
+        <button class="primary" id="run" disabled>Run 6-second test</button>
+      </div>
+      <button id="stop" hidden>Stop and release mic</button>
+      <details id="report" hidden>
+        <summary>Review measurements</summary>
+        <table id="readings">
+          <thead><tr><th>Trial</th><th>Before</th><th>On</th><th>After</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="tip">Tone level in dBFS, relative to digital full scale. Before and after are measured with the countertone off.</p>
+        <p class="tip" id="calibration"></p>
+      </details>
+      <p class="tip">A probe measures the path before two short countertones. Stop if the setup moves. Audio stays in memory. The mic never plays through the earbuds.</p>
+    </section>
+    <section>
+      <h2>Read the result</h2>
+      <p class="tip">Negative dB means less of the test tone at this microphone. Repeat without moving anything. A drop here cannot tell you what a listener would hear. The experiment does not cancel speech or music.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

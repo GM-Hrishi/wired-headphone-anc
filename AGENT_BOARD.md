@@ -1,5 +1,19 @@
 # Agent board
 
+## 2026-12-19 08:35 IST — OpenAI Codex
+
+Added the out-of-ear Tone bench, laptop tone page, room hum scan, local
+prediction comparison and [research notes](RESEARCH.md). The prior timing
+deployment matched local source. Offline controller and predictor checks
+passed. Muted Edge exercised synthetic mic routing, desk and room modes,
+rejection and stopping. A one-sample indexing error in the independent
+NumPy check was corrected. All 60 checks matched to CLI rounding.
+
+Open items are physical iPhone routing, measured delay and repeatable
+attenuation at the cable mic. No evidence of attenuation at a listener's
+ear. The private recording inbox remains on its existing deployment.
+Do not publish private clips, input labels, notes or individual reports.
+
 ## 2026-12-17 16:38 IST — OpenAI Codex
 
 Paused at the user's request. Added the out-of-ear timing test in Live Lab.

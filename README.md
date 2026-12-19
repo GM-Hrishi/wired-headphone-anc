@@ -1,8 +1,65 @@
 # Wired Headphone ANC
 
-[Open Simulator](https://gm-hrishi.github.io/wired-headphone-anc/) · [Open Live Lab](https://gm-hrishi.github.io/wired-headphone-anc/#live)
+[Open Tone bench](https://gm-hrishi.github.io/wired-headphone-anc/bench.html) · [Open Simulator](https://gm-hrishi.github.io/wired-headphone-anc/) · [Open Live Lab](https://gm-hrishi.github.io/wired-headphone-anc/#live)
 
 Why does a 1 ms delay reduce a 100 Hz hum but double the sound pressure of a 500 Hz tone? The browser demo and offline Python experiment explore how timing affects active noise cancellation (ANC) for wired headphones.
+
+## Try physical cancellation on a table
+
+**Keep both earbuds out for the entire experiment.** This prototype tries to
+reduce one steady tone at the cable microphone. It has passed synthetic tests.
+Physical attenuation and iPhone audio routing still need verification. It
+does not provide wearable ANC or speech suppression.
+
+1. Lay the wired EarPods on a table. Connect them to the iPhone. Aim one
+   earbud at the cable microphone about 1 cm away. Leave the other farther
+   away. Stop music and keep both device volumes low.
+2. On a laptop using its own speakers, open the
+   [200 Hz source](https://gm-hrishi.github.io/wired-headphone-anc/bench.html?source)
+   and start it. The tone ends after 45 seconds or when the tab is hidden.
+3. In iPhone Safari open [Tone bench](https://gm-hrishi.github.io/wired-headphone-anc/bench.html).
+   Start the mic. Verify that speaking near the cable moves the meter more
+   than speaking near the phone. If the input is unclear, stop.
+4. Confirm the setup and run the six-second test. Stay quiet and still.
+   Look for two drops of at least 3 dB within 3 dB of one another. Repeat
+   without moving the setup. See **Review measurements** for the controls.
+5. Stop the laptop tone. Try **Room hum** near a steady fan or appliance.
+   The first two seconds check for a stable 50–220 Hz tone. No match means
+   no output. Keep the mic out of airflow.
+
+If the source is too faint, move it closer. If the response is weak, move
+the earbud closer to the cable mic. Avoid raising volume to force a reading.
+The controller does not play the microphone signal or upload recordings.
+See [research, measurement limits and next steps](RESEARCH.md).
+
+## Compare prediction with delayed inversion
+
+In Simulator select **Audio file**, then **Compare delays**. In Live Lab a
+new recording of at least two seconds has the same shortcut. After a
+successful timing test, **Test this delay in Simulator** includes the last
+round trip from the same tab. Repeat the measurement if the route changes.
+
+The comparison scores the later part of the clip at 100% strength, leaving
+playback alone. The two columns use the same time range for each delay.
+The predictor learns from the first half, capped at eight seconds. The
+browser imports up to 20 seconds. Command-line tests use the entire WAV.
+
+With Node.js, run from the repository root. No packages or real audio
+devices are needed. A successful run prints PASS lines.
+
+```powershell
+Get-Location
+Get-ChildItem
+node check_tone.cjs
+node check_timing.cjs
+node check_predict.cjs
+node check_rumble.cjs
+```
+
+Both `node check_predict.cjs recordings/sample.wav` and
+`node check_tone.cjs recordings/sample.wav` take optional Live Lab WAVs.
+The latter checks for stable tones in consecutive two-second windows.
+Keep personal audio and notes out of issues, commits and pull requests.
 
 ## Listen on your phone
 
@@ -152,6 +209,8 @@ The model gives the cancellation path a clean copy of the noise and assumes equa
 
 ## Next experiment
 
-Check which microphone is active on the phone and measure end-to-end delay with the earbuds out of ear. See the [project log](PROGRESS.md) for completed checks and open questions.
+Repeat Tone bench with a fixed microphone and speaker position. Record both
+trials, the mic label, frequency, input processing status and round-trip
+estimate. See the [project log](PROGRESS.md) for open questions.
 
 If your results differ, [open an issue](https://github.com/GM-Hrishi/wired-headphone-anc/issues/new) with your operating system, Python version and terminal output.
